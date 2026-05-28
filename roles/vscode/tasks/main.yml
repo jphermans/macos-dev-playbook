@@ -1,0 +1,54 @@
+---
+- name: Install VS Code
+  community.general.homebrew_cask:
+    name: visual-studio-code
+    state: present
+  when: install_vscode
+
+- name: Install VS Code extensions
+  ansible.builtin.shell:
+    cmd: code --install-extension {{ item }} --force
+    executable: /bin/zsh
+  loop: "{{ vscode_extensions }}"
+  when: install_vscode
+  register: vscode_ext
+  changed_when: "'successfully installed' in vscode_ext.stdout or 'was successfully installed' in vscode_ext.stdout"
+  failed_when:
+    - vscode_ext.rc != 0
+    - "'already installed' not in vscode_ext.stdout"
+    - "'is already installed' not in vscode_ext.stderr"
+
+- name: Configure VS Code settings
+  ansible.builtin.copy:
+    content: |
+      {
+        "editor.fontSize": 14,
+        "editor.fontFamily": "'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace",
+        "editor.minimap.enabled": false,
+        "editor.formatOnSave": true,
+        "editor.rulers": [88, 120],
+        "editor.bracketPairColorization.enabled": true,
+        "editor.guides.bracketPairs": "active",
+        "workbench.colorTheme": "GitHub Dark Default",
+        "workbench.iconTheme": "vs-seti",
+        "terminal.integrated.fontSize": 13,
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+          }
+        },
+        "[javascript][typescript][javascriptreact][typescriptreact]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[json][jsonc][html][css][yaml][markdown]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "git.autofetch": true,
+        "git.confirmSync": false
+      }
+    dest: "{{ ansible_env.HOME }}/Library/Application Support/Code/User/settings.json"
+    mode: "0644"
+  when: install_vscode

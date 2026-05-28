@@ -1,0 +1,64 @@
+---
+- name: Configure macOS Development Environment
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  vars_files:
+    - vars/main.yml
+
+  pre_tasks:
+    - name: Check macOS
+      ansible.builtin.fail:
+        msg: "This playbook only runs on macOS (Darwin). Detected: {{ ansible_system }}"
+      when: ansible_system != "Darwin"
+
+    - name: Ensure Xcode CLI tools are installed
+      ansible.builtin.command: xcode-select --print-path
+      register: xcode
+      changed_when: false
+      failed_when: xcode.rc != 0
+
+  roles:
+    - homebrew
+    - shell
+    - python
+    - webstack
+    - vscode
+    - macos
+
+  post_tasks:
+    - name: SSH key — check if it exists
+      ansible.builtin.stat:
+        path: "{{ ssh_key_path }}"
+      register: ssh_key_stat
+
+    - name: SSH key — generate Ed25519 key pair
+      ansible.builtin.command:
+        cmd: 'ssh-keygen -t ed25519 -C "{{ git_user_email }}" -f {{ ssh_key_path }} -N ""'
+        creates: "{{ ssh_key_path }}"
+      when: not ssh_key_stat.stat.exists and git_user_email != ""
+
+    - name: SSH key — display public key
+      ansible.builtin.debug:
+        msg: |
+
+          ╔══════════════════════════════════════════════════════════╗
+          ║  🔑 SSH public key generated. Add it to GitHub:          ║
+          ║  https://github.com/settings/keys                       ║
+          ╠══════════════════════════════════════════════════════════╣
+          ║  {{ lookup('file', ssh_key_path + '.pub') }}            ║
+          ╚══════════════════════════════════════════════════════════╝
+      when: ssh_key_stat.stat.exists or (not ssh_key_stat.stat.exists and git_user_email != "")
+
+    - name: Display completion message
+      ansible.builtin.debug:
+        msg: |
+
+          ✅ macOS development environment setup complete!
+
+          🐚 Restart your terminal or run:  exec zsh
+          📦 Python:   pyenv versions | uv --version
+          🌐 Node:     nvm ls          | node --version  | pnpm --version
+          🐳 Docker:   open -a Docker  (first launch required)
+          ✏️  VS Code:  code .

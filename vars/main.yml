@@ -1,0 +1,96 @@
+---
+# ── Personal ──────────────────────────────────────────
+# Set these before running (or the playbook skips git/ssh config)
+git_user_name: ""          # e.g. "JP Hermans"
+git_user_email: ""         # e.g. "jphermans@example.com"
+
+# ── SSH ──────────────────────────────────────────────
+ssh_key_path: "{{ ansible_env.HOME }}/.ssh/id_ed25519"
+
+# ── Python ───────────────────────────────────────────
+python_versions:
+  - "3.12"
+  - "3.13"
+pipx_tools:
+  - black
+  - ruff
+  - mypy
+  - ipython
+  - httpie
+  - pre-commit
+  - poetry
+
+# ── Node / Web Stack ─────────────────────────────────
+node_version: "lts"               # nvm alias: lts, 20, 22, etc.
+install_docker: true               # Docker Desktop
+install_watchman: true             # File watcher (React Native, etc.)
+
+# ── VS Code ──────────────────────────────────────────
+install_vscode: true
+vscode_extensions:
+  - ms-python.python
+  - ms-python.vscode-pylance
+  - ms-python.debugpy
+  - charliermarsh.ruff
+  - dbaeumer.vscode-eslint
+  - esbenp.prettier-vscode
+  - eamodio.gitlens
+  - ms-azuretools.vscode-docker
+  - bradlc.vscode-tailwindcss
+  - github.copilot
+  - github.copilot-chat
+  - ms-vscode-remote.remote-containers
+  - streetsidesoftware.code-spell-checker
+
+# ── Mac App Store apps (via mas) ─────────────────────
+install_mas_apps: true
+mas_apps: []  # Add app IDs here, e.g.: { id: 497799835, name: Xcode }
+
+# ── Homebrew taps, formulae, casks ───────────────────
+homebrew_taps: []
+
+homebrew_packages:
+  - git
+  - gh
+  - jq
+  - htop
+  - tree
+  - wget
+  - curl
+  - ripgrep
+  - fd
+  - bat
+  - fzf
+  - tldr
+  - tmux
+  - gnupg
+  - pinentry-mac
+  - gnu-sed
+  - watch
+  - shellcheck
+  - yq
+  - direnv
+  - openssl
+  - readline
+  - sqlite3
+  - xz
+  - zlib
+
+homebrew_casks:
+  - iterm2
+  - rectangle
+  - visual-studio-code
+  - docker
+  - firefox
+  - slack
+  - spotify
+  - brave-browser
+  - postman
+  - orbstack             # Lightweight Docker alternative
+
+# ── Zsh plugins ──────────────────────────────────────
+zsh_plugins:
+  - name: zsh-autosuggestions
+    repo: zsh-users/zsh-autosuggestions
+  - name: zsh-syntax-highlighting
+    repo: zsh-users/zsh-syntax-highlighting

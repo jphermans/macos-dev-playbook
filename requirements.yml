@@ -1,0 +1,8 @@
+---
+# Ansible Galaxy requirements
+# Currently no external roles needed — everything is self-contained.
+# Add roles here if you want to pull from Galaxy in the future.
+# Example:
+# - name: geerlingguy.homebrew
+#   version: 2.2.0
+roles: []

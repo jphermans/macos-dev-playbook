@@ -1,0 +1,38 @@
+---
+- name: Install nvm (Node Version Manager)
+  ansible.builtin.shell:
+    cmd: |
+      export NVM_DIR="$HOME/.nvm"
+      export PROFILE=/dev/null
+      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+    creates: "{{ ansible_env.HOME }}/.nvm/nvm.sh"
+  changed_when: false
+
+- name: Load nvm and install Node.js
+  ansible.builtin.shell:
+    cmd: |
+      export NVM_DIR="$HOME/.nvm"
+      [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+      nvm install {{ node_version }}
+      nvm alias default {{ node_version }}
+    executable: /bin/zsh
+  changed_when: false
+
+- name: Install pnpm
+  ansible.builtin.shell:
+    cmd: |
+      curl -fsSL https://get.pnpm.io/install.sh | sh -
+    creates: "{{ ansible_env.HOME }}/Library/pnpm/pnpm"
+  changed_when: false
+
+- name: Install Watchman
+  community.general.homebrew:
+    name: watchman
+    state: present
+  when: install_watchman
+
+- name: Install Docker Desktop
+  community.general.homebrew_cask:
+    name: docker
+    state: present
+  when: install_docker

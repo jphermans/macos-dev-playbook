@@ -1,0 +1,69 @@
+---
+- name: Install pyenv
+  community.general.homebrew:
+    name: pyenv
+    state: present
+
+- name: Install Python build dependencies
+  community.general.homebrew:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - openssl
+    - readline
+    - sqlite3
+    - xz
+    - zlib
+    - tcl-tk
+  when: python_versions | length > 0
+
+- name: Install Python versions via pyenv
+  ansible.builtin.shell:
+    cmd: |
+      export PATH="$HOME/.pyenv/bin:$PATH"
+      eval "$(pyenv init -)"
+      pyenv install --skip-existing {{ item }}
+    executable: /bin/zsh
+  loop: "{{ python_versions }}"
+  changed_when: false
+
+- name: Set global Python version
+  ansible.builtin.shell:
+    cmd: |
+      export PATH="$HOME/.pyenv/bin:$PATH"
+      eval "$(pyenv init -)"
+      pyenv global {{ python_versions | join(' ') }}
+    executable: /bin/zsh
+  when: python_versions | length > 0
+  changed_when: false
+
+- name: Install uv (fast Python package manager)
+  ansible.builtin.shell:
+    cmd: curl -LsSf https://astral.sh/uv/install.sh | sh
+    creates: "{{ ansible_env.HOME }}/.local/bin/uv"
+  changed_when: false
+
+- name: Install pipx
+  community.general.homebrew:
+    name: pipx
+    state: present
+
+- name: Ensure pipx is in PATH
+  ansible.builtin.shell:
+    cmd: pipx ensurepath
+    executable: /bin/zsh
+  changed_when: false
+
+- name: Install Python CLI tools via pipx
+  ansible.builtin.shell:
+    cmd: |
+      export PATH="$HOME/.local/bin:$PATH"
+      pipx install {{ item }}
+    executable: /bin/zsh
+  loop: "{{ pipx_tools }}"
+  register: pipx_result
+  changed_when: "'installed package' in pipx_result.stdout"
+  failed_when:
+    - pipx_result.rc != 0
+    - "'is already installed' not in pipx_result.stderr"
+    - "'already seems to be installed' not in pipx_result.stdout"
